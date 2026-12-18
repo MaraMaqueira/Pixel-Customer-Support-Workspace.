@@ -1,0 +1,9 @@
+import {categories,searchProcedures} from "./knowledge.mjs";
+const $=id=>document.getElementById(id);
+let category="All procedures", selectedButton=null;
+function element(tag,text,className){const el=document.createElement(tag);if(text)el.textContent=text;if(className)el.className=className;return el}
+function closeDetail(restore=false){$("detail").hidden=true;if(restore&&selectedButton?.isConnected)selectedButton.focus();selectedButton=null}
+function openDetail(p,button){selectedButton=button;$("detail-title").textContent=p.title;$("detail-description").textContent=p.description;$("steps").replaceChildren(...p.steps.map(s=>element("li",s)));$("detail").hidden=false;$("detail-title").focus();}
+function render(){closeDetail();const found=searchProcedures($("search").value,category);$("count").textContent=found.length+" procedure"+(found.length===1?"":"s")+" found";$("results").replaceChildren();for(const p of found){const card=element("article","","card");const button=element("button","Read procedure");button.type="button";button.setAttribute("aria-label","Read "+p.title);button.addEventListener("click",()=>openDetail(p,button));card.append(element("span",p.category,"tag"),element("h3",p.title),element("p",p.description),button);$("results").append(card)}if(!found.length)$("results").append(element("p","No matching procedures. Try another search or category.","empty"));for(const b of $("categories").children)b.setAttribute("aria-pressed",String(b.textContent===category))}
+for(const c of categories){const button=element("button",c,"nav-btn");button.type="button";button.addEventListener("click",()=>{category=c;render()});$("categories").append(button)}
+$("search").addEventListener("input",render);$("clear").addEventListener("click",()=>{$("search").value="";category="All procedures";render();$("search").focus()});$("close").addEventListener("click",()=>closeDetail(true));render();
