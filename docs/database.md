@@ -1,0 +1,5 @@
+# Database foundation (proposed)
+PostgreSQL 16+; apply db/migrations/001_foundation.sql to an empty disposable database as its migration owner. Run db/tests/isolation.sql using psql as a disposable database superuser (fixtures and test role are rolled back). Never run the fixture script against production.
+The procedure read policy checks both workspace and active membership, including draft visibility. Composite procedure identity permits the same ID in different workspaces. No runtime grants are installed by the migration.
+The test role has direct membership reads solely for policy evaluation; this is not a production role design. Before exposing an API, restrict membership access with its own RLS or a narrowly scoped security-definer function, use trusted authenticated identity and transaction-local context, and test pooled connection reset. Custom settings are not credentials and must never be controlled by a browser or arbitrary SQL client. No authentication, write API, invitation or audit implementation yet.
+AI-assisted contribution; consult PR CI for verification.
